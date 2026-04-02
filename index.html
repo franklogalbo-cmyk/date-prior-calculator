@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Date Prior Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f7f9fb;
+            padding: 30px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 460px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 18px;
+            font-size: 24px;
+        }
+
+        .example {
+            background: #f4e8c8;
+            padding: 12px 14px;
+            border-radius: 4px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .example ul {
+            margin: 8px 0;
+            padding-left: 18px;
+        }
+
+        .tip {
+            margin-top: 8px;
+            font-size: 13px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+            border: 1px solid #cfd8e3;
+            border-radius: 4px;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        button {
+            padding: 10px 14px;
+            font-size: 14px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .primary-btn {
+            background: #2f6fed;
+            color: white;
+        }
+
+        .secondary-btn {
+            background: #e9eef7;
+            color: #1f2d3d;
+        }
+
+        .output {
+            margin-top: 18px;
+            background: #eef4ff;
+            padding: 12px;
+            border-radius: 4px;
+        }
+
+        #resultDate {
+            margin-top: 6px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        #weekday {
+            margin-top: 4px;
+            color: #44556b;
+        }
+
+        #copyMessage {
+            margin-top: 8px;
+            font-size: 13px;
+            color: #2a6b2a;
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                padding: 16px;
+            }
+
+            h2 {
+                font-size: 22px;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .button-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Date Prior Calculator</h2>
+
+    <div class="example">
+        <strong>Preset example:</strong>
+        <ul>
+            <li>Base Date = March 27, 2027</li>
+            <li>Days Prior = 30</li>
+            <li>Result = February 25, 2027</li>
+        </ul>
+        <div class="tip">
+            Tip: replace the date or the number of days to reuse the calculator.
+        </div>
+    </div>
+
+    <label for="baseDate">Base Date</label>
+    <input type="date" id="baseDate">
+
+    <label for="daysPrior">Days Prior</label>
+    <input type="number" id="daysPrior" value="30" min="0">
+
+    <div class="button-row">
+        <button class="primary-btn" onclick="loadExample()">Load Example</button>
+        <button class="secondary-btn" onclick="copyResult()">Copy Result</button>
+    </div>
+
+    <div class="output">
+        <strong>Calculated Date:</strong>
+        <div id="resultDate">—</div>
+        <div id="weekday"></div>
+        <div id="copyMessage"></div>
+    </div>
+</div>
+
+<script>
+function formatDateLocal(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+function calculateDate() {
+    const baseDateInput = document.getElementById("baseDate").value;
+    const daysPrior = parseInt(document.getElementById("daysPrior").value, 10);
+
+    const resultDateEl = document.getElementById("resultDate");
+    const weekdayEl = document.getElementById("weekday");
+    const copyMessageEl = document.getElementById("copyMessage");
+
+    copyMessageEl.innerText = "";
+
+    if (!baseDateInput || isNaN(daysPrior)) {
+        resultDateEl.innerText = "—";
+        weekdayEl.innerText = "";
+        return;
+    }
+
+    const baseDate = new Date(baseDateInput + "T00:00:00");
+    baseDate.setDate(baseDate.getDate() - daysPrior);
+
+    const formattedDate = baseDate.toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+
+    const weekday = baseDate.toLocaleDateString(undefined, {
+        weekday: 'long'
+    });
+
+    resultDateEl.innerText = formattedDate;
+    weekdayEl.innerText = weekday;
+}
+
+function loadExample() {
+    document.getElementById("baseDate").value = "2027-03-27";
+    document.getElementById("daysPrior").value = "30";
+    calculateDate();
+}
+
+function copyResult() {
+    const result = document.getElementById("resultDate").innerText;
+    const weekday = document.getElementById("weekday").innerText;
+    const copyMessageEl = document.getElementById("copyMessage");
+
+    if (result === "—") {
+        copyMessageEl.innerText = "Please enter a valid date first.";
+        return;
+    }
+
+    const textToCopy = weekday ? `${result} (${weekday})` : result;
+
+    navigator.clipboard.writeText(textToCopy)
+        .then(() => {
+            copyMessageEl.innerText = "Result copied to clipboard.";
+        })
+        .catch(() => {
+            copyMessageEl.innerText = "Unable to copy result.";
+        });
+}
+
+document.getElementById("baseDate").addEventListener("change", calculateDate);
+document.getElementById("daysPrior").addEventListener("input", calculateDate);
+</script>
+</body>
+</html>
